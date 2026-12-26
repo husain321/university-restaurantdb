@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The burger schema</title>
+<meta name="claude:search" content="A bright painted scroll website presenting a student database project, the Restaurant Reservation and Ordering System. A giant burger comes apart and rebuilds as you scroll, then tables, a tray, a torn bill, coin stacks and a barrier act out the SQL query results. It includes a moving EER diagram and the SQL. Scrollytelling, database presentation.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;600&family=JetBrains+Mono&display=swap">
+<style>
+/* One bright palette in both themes: mustard, tomato, lettuce, cream */
+:root{color-scheme:light;--dark:#3a0f08;--cream:#fff2dc;--ink:#3a0f08;--cop:#d3301f;--fg:#3a0f08;--red:#b3261e;--ol:#4b5626}
+*{box-sizing:border-box;min-width:0}html{background:#ffc438}
+body{margin:0;color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Bagel Fat One",Figtree,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.6vw,54px)}h3{font-size:25px;margin-bottom:10px}p{margin:0}
+a{color:inherit}:focus-visible{outline:3px solid var(--cop);outline-offset:3px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;}
+.hero h1,.big,#who{color:var(--fg)}main{position:relative;z-index:1;overflow-x:clip}
+section{position:relative;padding:22svh max(5vw,16px);perspective:1100px}
+.in{max-width:1160px;margin:auto}.pan{background:#fffdf8;border-radius:26px;padding:clamp(22px,3.2vw,42px)}.pap{background:#fffdf8}.cp{background:#3a0f08;color:#fff}.olv{background:var(--ol);color:#fff}
+.two,.three{display:grid;gap:16px;margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}p code{font-size:.92em}
+pre{border-radius:14px;margin:12px 0 0;font-size:13px;line-height:1.55;overflow-x:auto;background:#160805;padding:14px;color:#f6dfc3}pre b{color:#ffb069;font-weight:400}pre u{color:#b9cf7a;text-decoration:none}pre i{color:#c79f86;font-style:normal}
+details{margin-top:14px}summary{cursor:pointer;padding:10px 0;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:14px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid #e6cdb0;vertical-align:top}td:last-child,th:last-child{padding-right:0}
+.bar{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:3px max(5vw,16px);font-size:14px;background:#fffdf8}
+.bar nav{display:flex;gap:20px}.bar a{text-decoration:none;padding:10px 0}.bar a:hover{text-decoration:underline}
+#line{position:fixed;z-index:4;left:0;top:0;height:3px;width:100%;background:var(--cop);transform-origin:0 0;transform:scaleX(0)}
+.tag{position:fixed;z-index:0;left:0;top:0;font:600 14px/1.2 Figtree,sans-serif;padding:7px 9px;opacity:0;text-align:center;pointer-events:none;background:var(--cream);color:var(--ink);max-width:92px}
+@media(max-width:600px){.bar nav a:nth-child(n+3){display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="gl" aria-hidden="true"></canvas><div id="line"></div>
+<div class="bar"><span>RestaurantDB</span><nav aria-label="Sections"><a href="#eer">Diagram</a><a href="#queries">Queries</a><a href="#tests">Tests</a><a href="#future">Future work</a></nav></div>
+<main id="top">
+
+<style>
+.hero{height:230svh;padding:0}.hold{position:sticky;top:0;height:100svh;overflow:hidden;perspective:700px}
+.hero h1{position:absolute;left:max(5vw,16px);right:max(5vw,16px);top:11svh;font-size:clamp(36px,5.8vw,76px);text-align:center;transform-style:preserve-3d}
+.hero h1 span{display:inline-block;will-change:transform}
+#who{position:absolute;left:16px;right:16px;bottom:6svh;text-align:center;font-size:18px}
+.cross{height:210svh;padding:0}.cross .big{position:absolute;white-space:nowrap;font-size:clamp(58px,13.5vw,220px);left:50%}#x1{top:16svh}#x2{bottom:24svh}
+#x3{position:absolute;left:16px;right:16px;bottom:5svh;text-align:center;max-width:36em;margin:auto}
+#team .pan{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 24px;align-items:baseline;margin-top:12px;max-width:760px;padding-block:20px}#team .pan:nth-child(odd){margin-left:auto}#team h3{margin:0}
+</style>
+<section class="hero" data-k><div class="hold"><h1 id="ti">Restaurant Reservation and Ordering System</h1><p id="who">Scroll to take it apart</p></div></section>
+<section class="cross" data-k><div class="hold"><p class="big" id="x1">Database design</p><p class="big" id="x2">and implementation</p><p id="x3" class="pan" style="padding:14px 18px">Customers, staff, tables, menu items and payments in one system</p></div></section>
+<section id="team" data-k><div class="in"><h2 class="pan" data-f="z" style="width:fit-content;margin-bottom:16px">Our team</h2>
+<div class="pan" data-f="l"><h3>Hussain Alkhamis</h3><span>202520159</span></div><div class="pan" data-f="r"><h3>Mahmood Mohd</h3><span>202410560</span></div><div class="pan" data-f="l"><h3>Husain Mohamed</h3><span>202410375</span></div><div class="pan" data-f="r"><h3>Ahmed Hamed Alnaar</h3><span>202310420</span></div><div class="pan" data-f="l"><h3>Abdulla Ahmed Bucheery</h3><span>202420235</span></div></div></section>
+
+<section data-k><div class="in"><div class="pan cp" data-f="l"><h3>The problem</h3><p style="font-size:clamp(20px,2.6vw,28px);line-height:1.35">Managing group reservations, different order types (dine-in, delivery, takeaway) and split payments manually causes errors and duplicate data.</p></div>
+<div class="pan pap" data-f="r" style="margin-top:16px"><h3>The solution</h3><p style="font-size:clamp(20px,2.6vw,28px);line-height:1.35">Design and build a complete relational database for a Restaurant Reservation and Ordering System.</p></div>
+<div class="pan" data-f="u" style="margin-top:16px"><h3>The goal</h3><p>Ensure data integrity, accurate calculations and fast operational reports.</p></div></div></section>
+
+<section data-k><div class="in"><h2 class="pan" data-f="z" style="width:fit-content;margin-bottom:16px">What we built</h2><div class="three"><div class="pan" data-f="l"><h3>Complete design</h3><p>An EER diagram normalized to 3NF. It supports complex relationships, such as M:N between reservations and tables, and order specialization.</p></div>
+<div class="pan" data-f="z"><h3>Implementation</h3><p>Tables and constraints (<code>PK</code>, <code>FK</code>, <code>CHECK</code>), a summary view, <code>vw_OrderSummary</code>, and a stored procedure, <code>usp_AddPayment</code>.</p></div>
+<div class="pan" data-f="r"><h3>Quality testing</h3><p>Verified analytical queries, split payments and the rejection of invalid data, using negative <code>CHECK</code> tests.</p></div></div></div></section>
+
+<style>.nf .pan{max-width:640px;margin-top:9svh}.nf .pan:nth-child(odd){margin-left:auto}.nf .pan .big{color:var(--cop);font-size:clamp(52px,8vw,92px)}</style>
+<section class="nf" data-k><div class="in"><h2 class="pan" data-f="z" style="width:fit-content;margin-bottom:16px">Normalization to 3NF</h2>
+<div class="pan" data-f="l"><p class="big">1NF</p><p>Separated the multi-valued <code>Phone [1..*]</code> from <code>User</code> and kept atomic column values.</p></div>
+<div class="pan" data-f="r"><p class="big">2NF</p><p>Used composite keys in <code>Order_Item</code>, <code>Reservation_Table</code> and <code>Payment</code> to avoid partial dependencies.</p></div>
+<div class="pan" data-f="l"><p class="big">3NF</p><p>Split <code>Customer</code> and <code>Staff</code> from <code>User</code> and specialized orders (<code>Dine_In</code>, <code>Delivery</code>, <code>Takeaway</code>) to eliminate nulls.</p></div></div></section>
+
+<style>
+#eer{height:640svh;padding:0}#eer .hold{background:#fffdf8;perspective:none}#eer svg{position:absolute;inset:0;width:100%;height:100%;font-family:Figtree,sans-serif}
+#cap{position:absolute;left:0;right:0;bottom:0;background:var(--dark);padding:18px max(5vw,16px) 24px;min-height:126px;color:#fff2dc}#cap h2{font-size:clamp(22px,2.8vw,32px)}#cap p{max-width:62em;margin-top:6px}
+@media (prefers-reduced-motion:reduce){#eer{height:auto}#eer .hold{position:relative}}
+</style>
+<section id="eer" data-k><div class="hold"><svg id="er" viewBox="0 0 1000 600" role="img" aria-label="EER diagram of RestaurantDB: User, Customer, Staff, Reservation, Table, Order, Dine_In_Order, Delivery_Order, Takeaway_Order, Menu_Item, Order_Item and Payment, with their attributes and multiplicities"><g id="erg"></g></svg>
+<div id="cap" aria-live="off"><h2 id="c1">The EER diagram</h2><p id="c2">Twelve entity types in Connolly and Begg notation.</p></div></div></section>
+
+<style>.ents{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));margin-top:18px}.ents .pan{padding:20px}.ents h3{font-size:21px;margin-bottom:4px;overflow-wrap:anywhere}.ents small{font-size:14px;color:var(--cop)}.ents p{font-size:16px;margin-top:6px}</style>
+<section data-k><div class="in"><h2 class="pan" data-f="z" style="width:fit-content;margin-bottom:16px">Entity types and what they do</h2><div class="ents">
+<div class="pan" data-f="l"><h3>User</h3><small>Supertype</small><p>User_ID, name, email, phone number, hashed password, and registration date and time.</p></div>
+<div class="pan" data-f="z"><h3>Customer</h3><small>Subtype of User</small><p>Loyalty points and default address. Makes reservations and places orders.</p></div>
+<div class="pan" data-f="z"><h3>Staff</h3><small>Subtype of User</small><p>Role, shift schedule and salary. Processes assigned orders.</p></div>
+<div class="pan" data-f="r"><h3>Reservation</h3><small>Reservation_ID</small><p>Date, time slot, duration, number of people and status.</p></div>
+<div class="pan" data-f="l"><h3>Table</h3><small>Table_ID</small><p>Table number, capacity, location and status: the seating resources.</p></div>
+<div class="pan" data-f="z"><h3>Order</h3><small>Supertype</small><p>Date and time, status, and the calculated total amount.</p></div>
+<div class="pan" data-f="z"><h3>Dine_In_Order</h3><small>Subtype of Order</small><p>The table, the waiter and the service details.</p></div>
+<div class="pan" data-f="r"><h3>Delivery_Order</h3><small>Subtype of Order</small><p>Delivery address, delivery fee and expected time.</p></div>
+<div class="pan" data-f="l"><h3>Takeaway_Order</h3><small>Subtype of Order</small><p>Pickup time and pickup code.</p></div>
+<div class="pan" data-f="z"><h3>Menu_Item</h3><small>Item_ID</small><p>Name, category, description, price and availability.</p></div>
+<div class="pan" data-f="z"><h3>Order_Item</h3><small>Association class</small><p>Quantity, price paid and special notes for each order and item.</p></div>
+<div class="pan" data-f="r"><h3>Payment</h3><small>Weak entity</small><p>Order_ID + Payment_ID identify it. Holds payment type, amount, status and date.</p></div></div></div></section>
+
+<style>
+.st{min-height:140svh;padding-block:10svh;display:flex;align-items:center;justify-content:flex-end}.st .pan{width:min(100%,480px)}.st h2{font-size:clamp(28px,3.6vw,42px)}.st p{margin-top:12px}
+.nn{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:16px;font-size:15px}.nn b{display:block;font:400 clamp(34px,4.6vw,54px)/1 "Bagel Fat One",Figtree,sans-serif;color:var(--cop)}
+#queries .pan{width:min(100%,540px);padding:28px 32px}#queries h2{font-size:clamp(28px,3vw,36px)}.out td,.out th{white-space:nowrap}.out th,.out td{padding:5px 8px}.out tbody th{font:400 14px/1.5 "JetBrains Mono",ui-monospace,monospace}.out td{font-weight:600}.hit th,.hit td{background:#ffc438}.hit td{font:400 24px/1.1 "Bagel Fat One",Figtree,sans-serif}
+@media(max-width:760px){#queries .pan{padding:16px}#queries h2{font-size:26px}.out .nm{white-space:normal}.nm span{white-space:nowrap}.out{margin-top:6px;font-size:13px}.out th,.out td{padding:3px 4px}.out tbody th{font-size:11px}.hit td{font-size:20px}.st{align-items:flex-end;min-height:150svh;padding-bottom:4svh}.st .pan{padding:18px}.nn b{font-size:32px}.st p{margin-top:8px;font-size:16px}}
+</style>
+<section class="st" id="queries" data-k><div class="pan" data-f="r"><h2>A party of eight gets two tables</h2><p>Query 1 returns one row per assigned table. Only the table number changes.</p><table class="out"><thead><tr><th>Query 1 output</th><th>Row 1</th><th>Row 2</th></tr></thead><tbody><tr><th scope="row">Reservation_ID</th><td>1</td><td>1</td></tr><tr><th scope="row">Customer_Name</th><td class="nm">Ahmed <span>Al-Mansoor</span></td><td class="nm">Ahmed <span>Al-Mansoor</span></td></tr><tr><th scope="row">Reservation_Date</th><td>2026-12-20</td><td>2026-12-20</td></tr><tr><th scope="row">Time_Slot</th><td>19:30</td><td>19:30</td></tr><tr><th scope="row">Party_Size</th><td>8</td><td>8</td></tr><tr class=hit><th scope="row">Table_Number</th><td>T1</td><td>T2</td></tr><tr><th scope="row">Capacity</th><td>4</td><td>4</td></tr><tr><th scope="row">Status</th><td>Confirmed</td><td>Confirmed</td></tr></tbody></table>
+<details><summary>Show the SQL</summary><pre>SELECT
+    r.Reservation_ID,
+    u.Full_Name AS Customer_Name,
+    r.Reservation_Date,
+    r.Time_Slot,
+    r.Party_Size,
+    t.Table_Number,
+    t.Capacity,
+    r.Status
+FROM Reservation r
+JOIN Customer c           ON r.Customer_ID = c.User_ID
+JOIN [User] u             ON c.User_ID = u.User_ID
+JOIN Reservation_Table rt ON r.Reservation_ID = rt.Reservation_ID
+JOIN [Table] t            ON rt.Table_ID = t.Table_ID
+ORDER BY r.Reservation_Date, r.Time_Slot;</pre></details></div></section>
+<section class="st" data-k><div class="pan" data-f="r"><h2>Their order arrives</h2><table><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Line</th></tr></thead><tbody><tr><td>Grilled Chicken</td><td>2</td><td>4.50</td><td>9.00</td></tr><tr><td>Caesar Salad</td><td>2</td><td>2.20</td><td>4.40</td></tr><tr><td>Lemon Mint</td><td>4</td><td>1.50</td><td>6.00</td></tr></tbody></table><div class="nn"><div><b>19.40</b>order total, calculated and never typed in</div></div>
+<details><summary>Show the SQL</summary><pre>-- Dine-in order
+INSERT INTO [Order] (Customer_ID, Staff_ID, Status) VALUES (1, 3, 'Completed');
+INSERT INTO Dine_In_Order (Order_ID, Table_ID, Waiter_ID, Service_Notes) VALUES (1, 1, 4, 'Family dinner, extra plates');
+INSERT INTO Order_Item (Order_ID, Item_ID, Quantity, Unit_Price, Special_Notes) VALUES
+(1, 1, 2, 4.50, 'No garlic on one'),
+(1, 3, 2, 2.20, NULL),
+(1, 4, 4, 1.50, 'Less ice');</pre></details></div></section>
+<section class="st" data-k><div class="pan" data-f="r"><h2>One bill, two payments</h2><div class="nn"><div><b>10.00</b>by card</div><div><b>9.40</b>in cash</div></div><p>Query 2 checks each order’s total against what was paid. Both orders match.</p><table><thead><tr><th>Customer</th><th>Status</th><th>Total</th><th>Paid</th></tr></thead><tbody><tr><td>Ahmed Al-Mansoor</td><td>Completed</td><td>19.40</td><td>19.40</td></tr><tr><td>Sara Hassan</td><td>Delivered</td><td>12.10</td><td>12.10</td></tr></tbody></table>
+<details><summary>Show the SQL</summary><pre>SELECT
+    o.Order_ID,
+    u.Full_Name AS Customer_Name,
+    o.Status,
+    SUM(oi.Quantity * oi.Unit_Price) + ISNULL(d.Delivery_Fee, 0) AS Grand_Total,
+    ISNULL(p.Total_Paid, 0) AS Total_Paid
+FROM [Order] o
+JOIN Customer c            ON o.Customer_ID = c.User_ID
+JOIN [User] u              ON c.User_ID = u.User_ID
+JOIN Order_Item oi         ON o.Order_ID = oi.Order_ID
+LEFT JOIN Delivery_Order d ON o.Order_ID = d.Order_ID
+LEFT JOIN (
+    SELECT Order_ID, SUM(Amount_Paid) AS Total_Paid
+    FROM Payment
+    GROUP BY Order_ID
+) p ON o.Order_ID = p.Order_ID
+GROUP BY o.Order_ID, u.Full_Name, o.Status, d.Delivery_Fee, p.Total_Paid;</pre></details></div></section>
+<section class="st" data-k><div class="pan" data-f="r"><h2>Lemon Mint and Grilled Chicken earn the most</h2><p>Query 3 ranks menu items by revenue. Each coin in a stack is 0.20 of revenue.</p><table><thead><tr><th>Item</th><th>Sold</th><th>Revenue</th></tr></thead><tbody><tr><td>Lemon Mint</td><td>6</td><td>9.00</td></tr><tr><td>Grilled Chicken</td><td>2</td><td>9.00</td></tr><tr><td>Beef Burger</td><td>2</td><td>7.60</td></tr><tr><td>Caesar Salad</td><td>2</td><td>4.40</td></tr></tbody></table>
+<details><summary>Show the SQL</summary><pre>SELECT
+    m.Name AS Menu_Item,
+    m.Category,
+    SUM(oi.Quantity) AS Total_Quantity_Sold,
+    SUM(oi.Quantity * oi.Unit_Price) AS Total_Revenue
+FROM Menu_Item m
+JOIN Order_Item oi ON m.Item_ID = oi.Item_ID
+GROUP BY m.Name, m.Category
+ORDER BY Total_Revenue DESC;</pre></details></div></section>
+<section class="st" id="tests" data-k><div class="pan" data-f="r"><h2>Payments go through one procedure</h2><p><code>usp_AddPayment</code> records a payment as completed. We ran it for order 2, then read the totals from <code>vw_OrderSummary</code>.</p><pre>EXEC usp_AddPayment
+    @Order_ID = 2,
+    @Payment_ID = 2,
+    @Payment_Method = 'Cash',
+    @Amount_Paid = 1.00;
+
+SELECT * FROM vw_OrderSummary;</pre>
+<details><summary>Show the procedure</summary><pre>CREATE PROCEDURE usp_AddPayment
+    @Order_ID       INT,
+    @Payment_ID     INT,
+    @Payment_Method VARCHAR(30),
+    @Amount_Paid    DECIMAL(10,2)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO Payment (Order_ID, Payment_ID, Payment_Method, Amount_Paid, Payment_Status)
+    VALUES (@Order_ID, @Payment_ID, @Payment_Method, @Amount_Paid, 'Completed');
+END;</pre></details></div></section>
+<section class="st" data-k><div class="pan" data-f="r" style=""><h2>A price of −2.00 is refused</h2><p>The negative test tries to add a menu item with a price below zero. The <code>CHECK</code> constraint on <code>Price</code> stops it.</p><pre>INSERT INTO Menu_Item (Name, Description, Price, Category, Is_Available)
+VALUES ('Invalid Item', 'Negative price test', -2.00, 'Drinks', 1);</pre><p><b>Msg 547:</b> The INSERT statement conflicted with the CHECK constraint. The statement has been terminated.</p></div></section>
+
+<section id="future" data-k style="padding-bottom:8svh;min-height:150svh;display:flex;flex-direction:column;justify-content:space-between;gap:14svh"><p class="big" id="end" style="font-size:clamp(50px,10vw,150px);text-align:center">Thank you for listening</p>
+<div class="in" style="width:100%"><div class="pan pap" data-f="u"><h2>Future work</h2><p style="margin-top:14px;font-size:20px;max-width:40em">Connect the database to a web or mobile app, add order status notifications, and expand inventory and loyalty reports.</p><p style="margin-top:18px"><a href="#top">Back to the top</a></p></div></div></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+document.querySelectorAll('pre').forEach(e=>{e.innerHTML=e.innerHTML.replace(/('[^']*')|(--.*)|\b(SELECT|FROM|LEFT JOIN|JOIN|ON|AS|GROUP BY|ORDER BY|DESC|INSERT INTO|VALUES|SUM|ISNULL|CREATE PROCEDURE|BEGIN|END|SET NOCOUNT ON|EXEC|INT|VARCHAR|DECIMAL|NULL)\b/g,(m,s,c)=>s?`<u>${m}</u>`:c?`<i>${m}</i>`:`<b>${m}</b>`)});
+
+/* ---------- EER diagram, drawn from the team's slide ---------- */
+const EN=[['User',897,162,190,170,'User_ID {PK}|Full_Name|Phone [1..*]|Email|Password_Hash|Created_At'],['Customer',684,425,190,90,'Loyalty_Points|Default_Address'],['Staff',1110,415,190,110,'Role|Shift_Schedule|Salary'],['Reservation',248,396,190,170,'Reservation_ID {PK}|Reservation_Date|Time_Slot|Duration|Party_Size|Status'],['Table',248,799,190,150,'Table_ID {PK}|Table_Number|Capacity|Location|Status'],['Order',897,611,190,130,'Order_ID {PK}|Order_DateTime|/Total_Amount|Status'],['Dine_In_Order',665,839,190,70,'Service_Notes'],['Delivery_Order',897,832,190,110,'Delivery_Address|Delivery_Fee|Estimated_Time'],['Takeaway_Order',1129,832,190,90,'Pickup_Time|Pickup_Code'],['Menu_Item',1534,575,190,170,'Item_ID {PK}|Name|Description|Price|Category|Is_Available'],['Order_Item',1364,426,176,130,'Quantity|Unit_Price|Special_Notes'],['Payment',1531,798,208,150,'Payment_ID {Partial Key}|Payment_Method|Amount_Paid|Payment_Status|Transaction_Date']];
+const LN=['M439 470H684','M343 567V799','M439 874H665','M823 515L923 611','M1151 525L1060 611','M992 356V385M779 425V385H1205V415','M992 764V797M760 839V797H1224V832M992 797V832','M1087 660H1534','M1087 704H1352Q1362 704 1362 714V864Q1362 874 1372 874H1524','M897 674H727Q717 674 717 684V839'];
+const TX=[[448,461,'0..*'],[526,461,'◀ Makes'],[646,461,'1..1'],[352,588,'0..*'],[224,686,'AssignedTo ▶'],[352,789,'1..*'],[447,865,'1..1'],[507,865,'ServedAt ▶'],[629,865,'0..*'],[791,537,'1..1'],[884,564,'Places ▶'],[924,601,'0..*'],[1155,547,'0..1'],[1019,564,'Handles ▶'],[1032,601,'0..*'],[1005,373,'{Disjoint, Mandatory}'],[1005,784,'{Disjoint, Mandatory}'],[1095,652,'0..*'],[1267,652,'◀ Contains'],[1499,652,'1..*'],[1095,695,'1..1'],[1371,791,'◀ PaidVia'],[1489,865,'1..*'],[751,665,'◀ Serves'],[861,665,'0..*'],[681,830,'0..*']];
+$('erg').innerHTML=LN.map(d=>`<path class="ln" pathLength="1" d="${d}" fill="none" stroke="#d3301f" stroke-width="3"/>`).join('')+'<path d="M1452 556V660" stroke="#d3301f" stroke-width="3" stroke-dasharray="7 5"/><path d="M982 355l10-21 10 21zM982 763l10-21 10 21z" fill="#fffdf8" stroke="#d3301f" stroke-width="3"/>'
+ +TX.map(t=>`<text x="${t[0]}" y="${t[1]}" font-size="17" fill="#5a2a18">${t[2]}</text>`).join('')
+ +EN.map(([n,x,y,w,h,a])=>{const o=n==='Order_Item',c=n==='Payment',col=/User|Cust|Staff/.test(n)?'#3f7d1c':/Reserv|Table/.test(n)?'#c22a1a':/Order/.test(n)?'#a35a08':'#3a0f08',H=o?58:36;return(c?`<rect x="${x-7}" y="${y-7}" width="${w+14}" height="${h+14}" rx="8" fill="#fffdf8" stroke="${col}" stroke-width="2.5"/>`:'')+`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="${col}" stroke-width="2.5" ${o?'stroke-dasharray="7 4"':''}/><path fill="${col}" d="M${x} ${y+H}v${-H+6}q0-6 6-6h${w-12}q6 0 6 6v${H-6}z"/><text x="${x+w/2}" y="${y+25}" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">${n}</text>${o?`<text x="${x+w/2}" y="${y+46}" text-anchor="middle" font-size="15" fill="#fff">(Association Class)</text>`:''}`+a.split('|').map((t,i)=>`<text x="${x+12}" y="${y+H+20+i*20.3}" font-size="17" fill="#2a110b">${t}</text>`).join('')}).join('');
+const VW=[[205,130,1555,850,'The EER diagram','Twelve entity types in Connolly and Begg notation.'],[660,140,660,400,'A user is a customer or a staff member','The specialization is disjoint and mandatory.'],[215,380,670,590,'Reservations and tables are many to many','A customer can make many reservations, and each one is assigned to one or more tables.'],[880,410,870,350,'Orders contain menu items','Order_Item sits between them and holds the quantity, unit price and special notes.'],[650,595,690,360,'Every order has one type','Dine-in, delivery or takeaway: disjoint and mandatory.'],[1070,590,690,375,'Payment is a weak entity','It depends on its order, so one order can be paid in several parts.'],[205,130,1555,850,'All of it together','Connect customers, staff, tables, menu items and payments in one unified system.']];
+const lns=[...document.querySelectorAll('.ln')];let capI=-1;
+const eer=q=>{const n=VW.length-1,u=cl(q)*n,i=Math.min(n-1,Math.floor(u)),t=ss(.35,.95,u-i),a=VW[i],b=VW[i+1],v=[0,1,2,3].map(k=>mix(a[k],b[k],t)),zo=1+Math.sin(t*Math.PI)*.18,aw=Wd,ah=H-$('cap').offsetHeight-66,k=Math.min(aw/(v[2]+30),ah/(v[3]+20))/zo;
+ $('er').setAttribute('viewBox',`0 0 ${Wd} ${H}`);$('erg').setAttribute('transform',`translate(${aw/2} ${60+ah/2}) scale(${k}) translate(${-v[0]-v[2]/2} ${-v[1]-v[3]/2})`);
+ lns.forEach((l,j)=>{l.style.strokeDasharray=1;l.style.strokeDashoffset=still?0:1-ss(j*.05,.35+j*.05,u+.45)});
+ const c=Math.round(u);if(c!==capI){capI=c;$('c1').textContent=VW[c][4];$('c2').textContent=VW[c][5]}};
+
+/* ---------- painted food, made once ---------- */
+const cv=$('gl'),g=cv.getContext('2d',{alpha:false});
+const art=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.lineCap='round';x.lineJoin='round';f(x,w,h);c.ox=w/2;c.oy=h/2;return c};
+const grd=(x,y0,y1,...c)=>{const q=x.createLinearGradient(0,y0,0,y1);c.forEach((k,i)=>q.addColorStop(i/(c.length-1),k));return q};
+const strokes=(x,n,cols,x0,y0,w,h,len,lw,bend=0,al=.28)=>{for(let i=0;i<n;i++){const X=x0+rnd()*w,Y=y0+rnd()*h;x.globalAlpha=al*(.4+rnd());x.strokeStyle=cols[Math.floor(rnd()*cols.length)];x.lineWidth=lw*(.4+rnd());x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+len/2,Y+bend*(rnd()-.3)*20,X+len*(.6+rnd()),Y+(rnd()-.5)*8);x.stroke()}x.globalAlpha=1};
+const el=(x,X,Y,a,b,c,r=0)=>{x.fillStyle=c;x.beginPath();x.ellipse(X,Y,a,b,r,0,7);x.fill()};
+const bunT=art(940,400,x=>{const P=()=>{x.beginPath();x.moveTo(50,330);x.bezierCurveTo(30,110,220,20,470,20);x.bezierCurveTo(720,20,910,110,890,330);x.bezierCurveTo(880,385,60,385,50,330)};P();x.fillStyle=grd(x,20,370,'#ffd07a','#eb9a3c','#b45a1c');x.fill();x.save();x.clip();
+ for(let i=0;i<420;i++){const a=3.3+rnd()*2.8,r=.35+rnd()*.7;x.globalAlpha=.1+rnd()*.14;x.strokeStyle=['#ffe0a0','#c96d24','#f3ab4e','#9c4a14'][i%4];x.lineWidth=4+rnd()*14;x.beginPath();x.ellipse(470,340,420*r,310*r,0,a,a+.25);x.stroke()}x.globalAlpha=1;x.fillStyle='#fff';x.globalAlpha=.3;x.beginPath();x.ellipse(300,120,130,34,-.42,0,7);x.fill();x.globalAlpha=.4;x.fillStyle='#8c3f10';x.fillRect(0,342,940,60);x.restore();x.globalAlpha=1;
+ for(let i=0;i<58;i++){const a=3.35+rnd()*2.7,r=.25+rnd()*.66,X=470+Math.cos(a)*400*r,Y=330+Math.sin(a)*300*r;el(x,X+2,Y+5,13,7,'rgba(120,55,15,.5)',rnd()*3);el(x,X,Y,13,7.5,'#fff0cb',(X-470)/500);el(x,X-3,Y-2,6,2.6,'#fff',(X-470)/500)}});
+const bunB=art(940,210,x=>{x.beginPath();x.moveTo(50,40);x.bezierCurveTo(200,6,740,6,890,40);x.bezierCurveTo(915,150,850,196,740,198);x.lineTo(200,198);x.bezierCurveTo(90,196,25,150,50,40);x.fillStyle=grd(x,10,200,'#ffdf9c','#eda146','#b45a1c');x.fill();x.save();x.clip();strokes(x,160,['#ffe6b0','#c96d24','#f3ab4e','#9c4a14'],0,60,900,140,120,12,1);el(x,470,34,424,30,'#ffe9bd');strokes(x,60,['#f7cd85','#fff5da'],80,12,720,40,60,8);x.restore()});
+const patty=art(960,210,x=>{x.beginPath();x.moveTo(40,95);x.bezierCurveTo(30,30,160,18,480,18);x.bezierCurveTo(800,18,930,30,920,95);x.bezierCurveTo(930,175,820,192,480,192);x.bezierCurveTo(140,192,30,175,40,95);x.fillStyle=grd(x,18,192,'#8a4a28','#5c2a15','#32130a');x.fill();x.save();x.clip();strokes(x,300,['#a86238','#3b160a','#74381c','#c07a46'],0,30,940,160,34,12,2,.4);for(let i=0;i<9;i++){x.globalAlpha=.6;x.strokeStyle='#230b05';x.lineWidth=16;x.beginPath();x.moveTo(90+i*100,22);x.quadraticCurveTo(110+i*100,46,150+i*100,56);x.stroke()}x.globalAlpha=1;el(x,480,40,420,18,'rgba(210,140,80,.28)');x.restore()});
+const wave=(x,y,amp,n,dir)=>{for(let i=1;i<=n;i++){const X=dir>0?30+i*900/n:930-i*900/n;x.quadraticCurveTo(X-dir*450/n,y+(i%2?amp:-amp)*(1+.35*Math.sin(i*2.1)),X,y)}};
+const lett=art(960,220,x=>{x.beginPath();x.moveTo(30,80);wave(x,70,14,11,1);x.lineTo(930,130);wave(x,130,74,11,-1);x.closePath();x.fillStyle=grd(x,50,210,'#b8de5e','#6cae33','#2f7a25');x.fill();x.save();x.clip();strokes(x,170,['#d9f08a','#4c9430','#8cc546','#25661f'],0,40,940,170,40,9,3,.36);for(let i=0;i<24;i++){x.globalAlpha=.55;x.strokeStyle='#e4f6ab';x.lineWidth=4;x.beginPath();x.moveTo(50+i*38,66);x.quadraticCurveTo(60+i*38,120,40+i*38+rnd()*30,190);x.stroke()}x.restore()});
+const slice=(x,X,Y,a)=>{el(x,X,Y+30,a,44,'#8f1710');x.fillStyle='#c5281b';x.fillRect(X-a,Y,a*2,30);el(x,X,Y,a,44,'#e8402c');el(x,X,Y,a*.9,37,'#f56a4b');for(let i=0;i<7;i++){const t=i*.9+.3,cx=X+Math.cos(t)*a*.56,cy=Y+Math.sin(t)*22;el(x,cx,cy,a*.17,9,'#d9331f',t*.2);el(x,cx+6,cy,6,3,'#ffd98a');el(x,cx-12,cy+2,6,3,'#ffd98a')}el(x,X,Y,a*.17,7,'#ff9d7c')};
+const tom=art(960,170,x=>{slice(x,300,70,250);slice(x,670,78,250)});
+const chee=art(960,230,x=>{x.beginPath();x.moveTo(30,30);x.lineTo(930,30);x.lineTo(900,62);x.lineTo(800,66);x.quadraticCurveTo(770,190,735,76);x.lineTo(560,72);x.quadraticCurveTo(470,250,380,74);x.lineTo(240,72);x.quadraticCurveTo(205,150,170,68);x.lineTo(60,62);x.closePath();x.fillStyle=grd(x,30,200,'#ffdc4f','#ffb91a','#f09a08');x.fill();x.save();x.clip();strokes(x,90,['#fff09a','#f7a511','#ffd13b'],0,30,940,150,70,9,1,.3);x.restore();x.strokeStyle='#fff3b0';x.lineWidth=6;x.beginPath();x.moveTo(40,33);x.lineTo(920,33);x.stroke()});
+const oni=art(960,150,x=>{for(const[X,a]of[[240,190],[500,210],[740,180]])for(const[k,c]of[[1,'#a13d74'],[.93,'#f6dcec'],[.72,'#b95a8d'],[.66,'#fbeaf4']]){x.strokeStyle=c;x.lineWidth=17;x.beginPath();x.ellipse(X,75,a*k,46*k,0,0,7);x.stroke()}});
+const LY=[[bunB,150],[patty,62],[chee,18],[oni,-12],[tom,-38],[lett,-78],[bunT,-228]].map(([im,y],i)=>({im,y,cx:Math.cos(i*2.4+1)*620,cy:Math.sin(i*2.4+1)*430,cr:(i%2?1:-1)*(.5+i*.22)}));
+const plate=x=>{el(x,200,170,190,64,'rgba(60,20,8,.25)');el(x,200,156,190,64,'#e9dcc6');el(x,200,150,186,60,'#fffaf0');el(x,200,152,132,40,'#efe3cf')};
+const chick=art(400,260,x=>{plate(x);el(x,250,146,64,20,'#7fb63c',.2);strokes(x,20,['#4c9430','#c3e36c'],200,134,80,24,24,5);x.beginPath();x.moveTo(90,140);x.bezierCurveTo(80,50,210,40,250,90);x.bezierCurveTo(300,96,320,110,318,122);x.bezierCurveTo(260,176,110,186,90,140);x.fillStyle=grd(x,50,170,'#f0a045','#c8641c','#7d3208');x.fill();x.save();x.clip();strokes(x,80,['#ffc878','#9c4510','#e08a34'],70,50,260,120,40,9,2,.4);x.globalAlpha=.7;x.strokeStyle='#4a1c06';x.lineWidth=9;for(let i=0;i<4;i++){x.beginPath();x.moveTo(110+i*42,70);x.lineTo(150+i*42,160);x.stroke()}x.restore();x.strokeStyle='#fff2dc';x.lineWidth=17;x.beginPath();x.moveTo(316,116);x.lineTo(352,98);x.stroke()});
+const salad=art(400,260,x=>{x.fillStyle=grd(x,120,220,'#fffaf0','#d8c8ac');x.beginPath();x.moveTo(30,122);x.bezierCurveTo(50,226,350,226,370,122);x.fill();el(x,200,122,170,40,'#e6d8bf');for(let i=0;i<26;i++){const a=rnd()*6.3,r=rnd()*130;el(x,200+Math.cos(a)*r,108+Math.sin(a)*22-(130-r)*.35,34,20,['#5fa637','#93c94c','#3d7f2a','#bfe06a'][i%4],rnd()*3)}for(let i=0;i<7;i++){x.fillStyle='#e9b060';x.save();x.translate(110+i*30,80+(i%3)*14);x.rotate(i);x.fillRect(-11,-11,22,22);x.restore()}for(let i=0;i<4;i++)el(x,130+i*48,104-i%2*22,15,13,'#e8402c')});
+const mint=art(220,360,x=>{x.strokeStyle='#e8402c';x.lineWidth=11;x.beginPath();x.moveTo(120,150);x.lineTo(160,20);x.stroke();x.beginPath();x.moveTo(45,90);x.lineTo(175,90);x.lineTo(158,330);x.lineTo(62,330);x.closePath();x.fillStyle=grd(x,90,330,'#e9f58a','#c4dd3e','#8fb92a');x.fill();x.save();x.clip();for(let i=0;i<8;i++){x.globalAlpha=.4;x.fillStyle='#fff';x.save();x.translate(75+rnd()*70,110+rnd()*110);x.rotate(rnd()*3);x.fillRect(-15,-15,30,30);x.restore()}x.globalAlpha=1;strokes(x,16,['#5f9c26','#3f7d1c'],55,120,90,190,20,7,2,.6);x.restore();el(x,110,90,65,14,'#f6fbc4');el(x,60,82,38,38,'#ffd83a');el(x,60,82,30,30,'#fff3a4');for(let i=0;i<6;i++){x.strokeStyle='#ffd83a';x.lineWidth=4;x.beginPath();x.moveTo(60,82);x.lineTo(60+Math.cos(i*1.05)*30,82+Math.sin(i*1.05)*30);x.stroke()}for(const[a,b,r]of[[112,66,.4],[136,56,-.6],[96,52,1.4]])el(x,a,b,25,13,'#3f9434',r);x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=6;x.beginPath();x.moveTo(62,120);x.lineTo(72,310);x.stroke()});
+const mini=art(400,300,x=>{x.translate(200,150);x.scale(.36,.36);for(const l of LY)x.drawImage(l.im,-l.im.ox,l.y-l.im.oy)});
+const blur=(im,k)=>art(im.width*k|0,im.height*k|0,(x,w,h)=>{x.filter='blur(5px)';x.drawImage(im,8,8,w-16,h-16)});
+const ring=art(260,260,x=>{for(const[r,c]of[[112,'#a13d74'],[100,'#f6dcec'],[76,'#b95a8d'],[66,'#fbeaf4']]){x.strokeStyle=c;x.lineWidth=14;x.beginPath();x.arc(130,130,r,0,7);x.stroke()}}),tdisc=art(300,300,x=>{el(x,150,150,140,140,'#c5281b');el(x,150,150,128,128,'#f56a4b');for(let i=0;i<6;i++){const a=i*1.047,X=150+Math.cos(a)*74,Y=150+Math.sin(a)*74;el(x,X,Y,38,25,'#d9331f',a);for(const q of[-12,8])el(x,X+Math.cos(a)*q,Y+Math.sin(a)*q,7,4.5,'#ffd98a',a)}el(x,150,150,22,22,'#ff9d7c')}),lf=art(300,190,x=>{x.beginPath();x.moveTo(10,95);x.bezierCurveTo(70,-20,230,-10,290,90);x.bezierCurveTo(230,200,70,205,10,95);x.fillStyle=grd(x,10,180,'#b8de5e','#5aa02e','#2f7a25');x.fill();x.save();x.clip();strokes(x,60,['#d9f08a','#4c9430','#25661f'],0,10,290,170,30,8,3,.4);x.restore();x.strokeStyle='#e4f6ab';x.lineWidth=5;x.beginPath();x.moveTo(6,96);x.quadraticCurveTo(150,70,284,90);x.stroke()}),pick=art(220,220,x=>{el(x,110,110,100,100,'#3f7d1c');el(x,110,110,90,90,'#b7d264');for(let i=0;i<9;i++)el(x,110+Math.cos(i*.7)*48,110+Math.sin(i*.7)*48,11,6,'#e8f2b0',i*.7)}),seedS=art(60,40,x=>{el(x,30,20,24,13,'#fff0cb');el(x,24,16,10,5,'#fff')});
+const FLY=[tdisc,lf,ring,pick,lf,tdisc,seedS,seedS,seedS],near=[blur(tdisc,.9),blur(lf,1),blur(ring,.9)];
+const bits=[...Array(34)].map((_,i)=>({im:FLY[i%9],x:rnd(),y:rnd(),z:.35+rnd()*.6,a:rnd()*6.3,v:rnd()-.5})),close=[...Array(6)].map((_,i)=>({im:near[i%3],x:i%2?.02+rnd()*.12:.86+rnd()*.12,y:rnd(),z:1.2+rnd()*.7,a:rnd()*6.3,v:rnd()-.5}));
+
+/* ---------- burger moves: section, x, y, size, spread, scatter, turn ---------- */
+const K=[[0,.5,.665,.9,0,0,0],[.45,.5,.6,1.15,.5,0,-.1],[1,.5,.52,1.05,1.35,0,.1],[1.5,.5,.5,1.3,1.9,.1,.3],[2,.5,.5,1.1,1.5,.25,-.2],[3,.5,.5,1.1,.6,1.15,.3],[3.5,.5,.5,1.1,.5,.5,.1],[4,.5,.5,1.05,0,0,0],[4.5,.5,.5,1.15,.9,0,-.25],[5,.5,.5,1.1,1.7,0,.28],[6,.5,.5,1,0,0,0],[7,.5,.5,1.2,1,.8,.25],[7.55,.5,-1.2,1,.8,.3,0],[7.56,.5,1.95,1,.8,0,0],[13.3,.5,1.95,1,1.6,0,.3],[14,.5,.6,1,.12,0,0]];
+const cam=p=>{let i=0;while(i<K.length-2&&p>K[i+1][0])i++;const b=K[i],c=K[i+1],t=ss(0,1,(p-b[0])/(c[0]-b[0]));return b.map((v,j)=>mix(v,c[j],t))};
+const YE=[255,196,56],RD=[226,58,40],CRM=[255,242,220],GN=[126,176,58],DR=[92,18,12],BG=[YE,RD,CRM,RD,GN,YE,CRM,RD,CRM,YE,GN,CRM,YE,DR,YE],CO=[45,45,38,22];
+/* ---------- page measurements ---------- */
+const secs=[...document.querySelectorAll('[data-k]')],fx=[...document.querySelectorAll('[data-f]')];
+const ti=$('ti');ti.innerHTML=ti.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');const words=[...ti.children];
+let H=1,Wd=1,anch=[],fy=[],top0=[],dpr=1,scale=1;
+const size=()=>{H=innerHeight;Wd=innerWidth;fx.forEach(e=>e.style.transform='');const y=scrollY;const max=document.documentElement.scrollHeight-H;
+ anch=secs.map((s,i)=>{const r=s.getBoundingClientRect(),t=r.top+y;top0[i]=t;const phone=Wd<=760&&s.className==='st';return i===0?0:i===secs.length-1?max:t+(phone?r.height-H:r.height/2-H/2)});
+ fy=fx.map(e=>e.getBoundingClientRect().top+y);dpr=Math.min(devicePixelRatio||1,1.6)*scale;cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr)};
+const prg=y=>{let i=0;while(i<anch.length-2&&y>anch[i+1])i++;return i+cl((y-anch[i])/Math.max(1,anch[i+1]-anch[i]))};
+
+let y=scrollY,F=[0,0],mx=0,my=0,sx=0,sy=0,last=0,slow=0,vel=0;
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/Wd-.5;my=e.clientY/H-.5}});
+const frame=now=>{const dt=Math.min(.05,(now-last)/1000||.016);if(last&&now-last>30&&now-last<200)slow++;else slow=Math.max(0,slow-.5);last=now;
+ if(slow>40&&scale>.65){scale*=.75;slow=0;size()}
+ const T=still?3:now/1000,py=y;y=still?scrollY:mix(y,scrollY,1-Math.exp(-dt*7));if(Math.abs(y-scrollY)<.1)y=scrollY;vel=mix(vel,(y-py)/dt/H,.15);
+ let p=prg(y);if(still)p=Math.round(p);sx=mix(sx,mx,.05);sy=mix(sy,my,.05);
+ $('line').style.transform=`scaleX(${cl(y/anch[anch.length-1])})`;
+ /* page layers */
+ if(!still){const h=cl(y/(H*1.3));words.forEach((w,i)=>{const k=cl(h*1.7-i%4*.12),z=k*k*620,s=i%2?1:-1;w.style.transform=`translate3d(${s*k*50}px,${-k*36}px,${z}px) rotateY(${s*k*30}deg)`;w.style.opacity=1-ss(.45,.95,k)});$('who').style.opacity=1-ss(.05,.35,h);
+  const c=(y-top0[1])/H;$('x1').style.transform=`translateX(calc(-50% + ${(.35-c)*90}vw))`;$('x2').style.transform=`translateX(calc(-50% + ${(c-.35)*90}vw))`;$('x3').style.opacity=ss(-.3,.1,c);
+  fx.forEach((e,i)=>{const t=fy[i]-y;if(t>H*1.5||t<-H*2)return;const q=1-ss(0,1,(H*1.04-t)/(H*.42)),f=e.dataset.f;
+   e.style.transform=q<.001?'none':f==='u'?`translate3d(0,${q*120}px,${-q*300}px) rotateX(${-q*38}deg)`:f==='z'?`translate3d(0,${q*40}px,${-q*900}px) rotateX(${q*14}deg)`:`translate3d(${(f==='l'?-1:1)*q*Math.min(Wd*.6,520)}px,${q*60}px,${-q*260}px) rotateY(${(f==='l'?1:-1)*q*52}deg)`;e.style.opacity=1-q*.9});
+  const n=cl((y-top0[14]+H)/H,0,1.4);$('end').style.transform=`translateY(${(1-Math.min(1,n))*60}px) scale(${.55+.45*ss(0,1,n)})`}
+
+
+ {const e=$('eer'),q=(y-top0[6])/(e.offsetHeight-H);if(q>-.4&&q<1.4)eer(still?0:q)}
+ {const w=cv.width,h=cv.height,D=w/Wd,pt=Wd/H<.85,pp=cl(p,0,14),i0=Math.min(13,Math.floor(pp)),q=ss(.36,.64,pp-i0),bg=BG[i0].map((v,j)=>Math.round(mix(v,BG[i0+1][j],q)));
+  document.documentElement.style.setProperty('--fg',bg[0]*.3+bg[1]*.59+bg[2]*.11<150?'#fff':'#3a0f08');
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle=`rgb(${bg})`;g.fillRect(0,0,w,h);
+  const spr=(im,X,Y,k,a=0,fy=1)=>{const c=Math.cos(a)*k,s=Math.sin(a)*k;g.setTransform(c,s,-s*fy,c*fy,X,Y);g.drawImage(im,-im.ox,-im.oy)};
+  // sun rays turn behind the food
+  const B=cam(p),R=Math.hypot(w,h),show=1-ss(.2,.5,Math.abs(B[2]-.55));if(show>0){g.setTransform(1,0,0,1,B[1]*w,B[2]*h);g.rotate(T*.05+p*.6);g.globalAlpha=.13*show;g.fillStyle='#fff';for(let i=0;i<14;i++){g.rotate(Math.PI/7);g.beginPath();g.moveTo(0,0);g.lineTo(R,-R*.11);g.lineTo(R,R*.11);g.fill()}g.globalAlpha=1}
+  // small ingredients tumble past, faster when you scroll
+  const sc=y/H,m=Math.min(w,h),few=p>7.6&&p<13.4;
+  const fly=(o,k)=>{const Y=((o.y+T*.03*o.z-sc*.5*o.z)%1.5+1.5)%1.5-.25,X=o.x+Math.sin(T*.3+o.a)*.02;if(p<.6&&o.z<1.1&&Y<.4&&X>.1&&X<.9)return;spr(o.im,X*w,Y*h,m*.00062*o.z*k,o.a+T*o.v*.6+sc*o.v*4,Math.cos(sc*2*o.z+o.a+T*.5)*.5+.5)};
+  bits.forEach((o,i)=>{if(!few||(i%4===0&&!pt))fly(o,1)});
+  // the burger
+  if(B[2]>-.7&&B[2]<1.7){const S=Math.min(w/(pt?1060:1500),h/1180)*B[3]*(pt?1:1.05),r0=B[6]+(still?0:Math.sin(T*.7)*.025)+cl(vel*.05,-.12,.12),c=Math.cos(r0),s=Math.sin(r0);
+   LY.forEach((l,n)=>{const wob=still?0:Math.sin(T*1.6+n*.8)*(3+B[4]*9),sq=1+cl(Math.abs(vel)*.12,0,.35),yy=(l.y*(1+B[4]*1.25*sq)+(B[4]*(n-3)*-26)+l.cy*B[5]+wob),xx=l.cx*B[5]+Math.sin(n*2.1+p*2)*B[4]*34;
+    spr(l.im,B[1]*w+(xx*c-yy*s)*S+sx*(n-3)*-9*D,B[2]*h+(xx*s+yy*c)*S-sy*20*D,S,r0+l.cr*B[5]+Math.sin(n*1.7+p*3)*B[4]*.07)})}
+  // query scenes slide up, play and slide away
+  const U0=pt?Math.min(w/1040,h*.5/800):Math.min(w*.55/1040,h*.82/800),CX=pt?w/2:w*.3,CY=pt?h*.325:h*.54;
+  const scene=(k,f)=>{const t=p-k;if(t<-.6||t>.6)return;const oy=(1-ss(-.6,-.18,t))*h*1.1-ss(.22,.6,t)*h*1.15,sm=pt&&k!==9&&k<13,U=U0*(sm?k===8?.72:.8:1),ro=(1-ss(-.6,-.1,t))*.25-ss(.22,.6,t)*.2;
+   const at=(X,Y,a=0,z=1)=>{g.setTransform(1,0,0,1,CX,(sm?h*(k===8?.21:.245):CY)+oy);g.rotate(ro);g.scale(U,U);g.translate(X,Y);g.rotate(a);g.scale(z,z)};
+   const im=(I,X,Y,z=1,a=0)=>{at(X,Y,a,z);g.drawImage(I,-I.ox,-I.oy)},tx=(s,X,Y,z,c='#3a0f08',al='center')=>{at(X,Y);g.fillStyle=c;g.textAlign=al;g.font=`${z}px "Bagel Fat One",Figtree,sans-serif`;g.fillText(s,0,0)};f(ss(-.42,.02,t),t,at,im,tx)};
+  const rr=(X,Y,W2,H2,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(X,Y,W2,H2,r);g.fill()},pop=v=>v<=0?0:1+2.4*(v-1)**3+1.4*(v-1)**2;
+  scene(8,(q,t,at,im,tx)=>{const j=ss(.1,.6,q),tX=mix(330,188,j);for(const s of[-1,1]){for(const a of[-1,1])for(const b of[-1,1]){const n=(s>0?4:0)+(a>0?2:0)+(b>0?1:0),v=cl(q*3.2-1-n*.13);at(s*tX+a*82,b*262);rr(-62,-56,124,112,26,'#7eb03a');rr(-62,b>0?18:-56,124,38,19,'#4f7f22');
+     if(v>0){const z=pop(v);at(s*tX+a*82,b*(262+(1-v)*300),0,z);el(g,0,0,66,40,['#e23a28','#ffc438','#3c6e8f','#a13d74','#f08a3c','#2f7a25','#7a4bb0','#d9577c'][n]);el(g,0,0,35,36,['#8d5a3b','#f0c39c','#c98f66'][n%3]);el(g,0,-b*-5,35,30,['#2a120c','#5c2a15','#1c1a1a'][n%3])}}
+    at(s*tX,0);rr(-172,-180,344,372,34,'rgba(58,15,8,.18)');rr(-172,-190,344,370,34,'#c8702a');rr(-158,-176,316,342,26,'#e2934a');for(const a of[-1,1])for(const b of[-1,1]){at(s*tX+a*82,b*100,T*.1);el(g,0,0,54,54,'#fffaf0');el(g,0,0,38,38,'#f0e2ca')}tx(s<0?'T1':'T2',s*tX,20,58)}});
+  scene(9,(q,t,at,im,tx)=>{at(0,250);el(g,0,42,500,90,'rgba(58,15,8,.2)');el(g,0,22,500,90,'#a8481a');el(g,0,8,490,84,'#d9702c');el(g,0,6,430,64,'#e88a44');[[chick,-270,60,.95],[chick,-20,40,.95],[salad,250,70,.92],[mint,-370,150,.72],[mint,370,130,.72],[salad,-130,210,.92],[mint,70,180,.72],[mint,190,210,.72]].forEach(([I,X,Y,z],n)=>{const v=cl(q*2.3-n*.17);if(v<=0)return;const b=v<.7?1-(v/.7)**2:Math.sin((v-.7)/.3*3.14)*.05;im(I,X,Y-50-b*900,z*1.12,(1-Math.min(1,v/.7))*(n%2?2:-2))})});
+  const bill=(at,X,a,part,o)=>{at(X,o,a);g.save();const zz=[];for(let i=0;i<=16;i++)zz.push([(i%2?10:-10),-320+i*40]);g.beginPath();if(part<0){g.moveTo(-230,-320);zz.forEach(z=>g.lineTo(...z));g.lineTo(-230,320)}else{g.moveTo(230,-320);zz.forEach(z=>g.lineTo(...z));g.lineTo(230,320)}g.closePath();g.fillStyle='#fffdf6';g.fill();g.clip();g.fillStyle='#3a0f08';g.textAlign='center';g.font='46px "Bagel Fat One",Figtree,sans-serif';g.fillText('Order 1',0,-250);g.font='27px "JetBrains Mono",monospace';[['2 Chicken','9.00'],['2 Salad','4.40'],['4 Lemon Mint','6.00']].forEach((r,i)=>{g.textAlign='left';g.fillText(r[0],-200,-160+i*56);g.textAlign='right';g.fillText(r[1],200,-160+i*56)});g.fillRect(-200,20,400,4);g.textAlign='left';g.font='44px "Bagel Fat One",Figtree,sans-serif';g.fillText('Total',-200,88);g.textAlign='right';g.fillText('19.40',200,88);for(let i=0;i<34;i++)g.fillRect(-190+i*11.5,150,3+i*7%6,110);g.restore()};
+  scene(10,(q,t,at,im,tx)=>{const s=ss(.35,.85,q);bill(at,-s*150,-s*.16,-1,-60+s*20);bill(at,s*150,s*.16,1,-60+s*20);const v=ss(.55,1,q);at(-300,330+(1-v)*500,-.12);rr(-130,-78,260,156,20,'#2d5f8a');rr(-130,-48,260,34,0,'#16304a');rr(-104,14,54,38,8,'#ffc438');tx('Card 10.00',-300,455,46);for(let i=0;i<9;i++){const c=cl(v*2-i*.11);if(c>0){at(300+(i%3-1)*72,340-Math.floor(i/3)*24-(1-c)*600);el(g,0,10,44,18,'#b8740c');el(g,0,0,44,18,'#ffc438');el(g,0,0,30,11,'#ffe08a')}}tx('Cash 9.40',300,455,46)});
+  scene(11,(q,t,at,im,tx)=>{at(0,340);rr(-500,0,1000,26,13,'#3a0f08');[mint,chick,mini,salad].forEach((I,i)=>{const X=-366+i*244,n=Math.round(CO[i]*cl(q*1.35-i*.1)),st=11;for(let k=0;k<n;k++){at(X+Math.sin(k*1.9+i)*3,326-k*st);el(g,0,7,92,24,'#b8740c');el(g,0,0,92,24,k%2?'#ffc438':'#ffb21f')}if(n){at(X,326-n*st);el(g,0,0,72,16,'#ffe08a')}im(I,X,326-n*st-(i===0?80:42)-Math.abs(Math.sin(T*2+i))*8,i===0?.52:.62);tx(['9.00','9.00','7.60','4.40'][i],X,420,52);tx(['Lemon Mint','Chicken','Burger','Salad'][i],X,462,32)})});
+  scene(12,(q,t,at,im,tx)=>{const L=ss(.25,1,q)*400;at(0,-60);g.fillStyle='#fffdf6';g.beginPath();g.moveTo(-130,0);g.lineTo(-130,-L);for(let i=0;i<=10;i++)g.lineTo(-130+i*26,-L-(i%2?14:0));g.lineTo(130,0);g.fill();g.save();g.clip();g.fillStyle='#3a0f08';g.font='30px "JetBrains Mono",monospace';g.textAlign='left';['usp_AddPayment','Order    2','Payment  2','Cash  1.00','Completed'].forEach((s,i)=>g.fillText(s,-114,-L+62+i*56,230));g.restore();at(0,170);rr(-230,-240,460,540,56,'#3a0f08');rr(-190,-200,380,190,24,'#bdf0d0');g.fillStyle='#17452c';g.textAlign='center';g.font='62px "Bagel Fat One",Figtree,sans-serif';g.fillText('Paid 1.00',0,-82);for(let i=0;i<12;i++)rr(-180+i%3*126,22+Math.floor(i/3)*64,108,48,14,i===9?'#e23a28':i===11?'#7eb03a':'#7d4a3c')});
+  scene(13,(q,t,at,im,tx)=>{const u=still?.42:(T*.5)%1,go=u<.4?(u/.4)**2:1-(1-(1-(u-.4)/.6)**2)*.85,X=mix(-620,-40,go),a=u<.4?-.1:-.1-(u-.4)*2.2,Y=u<.4?0:-Math.sin((u-.4)/.6*3.14)*150,sh=u>.4&&u<.55?Math.sin(u*160)*9:0;
+    at(300+sh,20);rr(-22,-330,44,720,10,'#fff2dc');for(let i=0;i<9;i++){g.fillStyle='#e23a28';g.save();g.beginPath();g.roundRect(-22,-330,44,720,10);g.clip();g.beginPath();g.moveTo(-40,-300+i*84);g.lineTo(40,-340+i*84);g.lineTo(40,-298+i*84);g.lineTo(-40,-258+i*84);g.fill();g.restore()}at(300+sh,-350);el(g,0,0,54,54,'#e23a28');tx('CHECK',300+sh,-430,60,'#fff2dc');
+    at(X,Y,a);g.fillStyle='#ffc438';g.beginPath();g.moveTo(-250,-100);g.lineTo(150,-100);g.lineTo(250,0);g.lineTo(150,100);g.lineTo(-250,100);g.closePath();g.fill();el(g,176,0,17,17,'#5c120c');g.fillStyle='#3a0f08';g.textAlign='center';g.font='116px "Bagel Fat One",Figtree,sans-serif';g.fillText('−2.00',-50,42)});
+  close.forEach(o=>{if(!few)fly(o,1.25)});
+ }
+ requestAnimationFrame(frame)};
+size();new ResizeObserver(size).observe(document.querySelector('main'));addEventListener('resize',size);document.fonts?.ready.then(size);eer(0);['40px "Bagel Fat One"','20px "JetBrains Mono"'].forEach(f=>document.fonts?.load(f));
+requestAnimationFrame(frame);
+}</script>
+</body></html>
